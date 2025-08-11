@@ -1,0 +1,22 @@
+{
+  "name": "holidayhub-travel-platform",
+  "version": "1.0.0",
+  "description": "Travel booking platform for holiday packages",
+  "dependencies": {
+    "react": "^18.2.0",
+    "react-dom": "^18.2.0",
+    "@types/react": "^18.2.0",
+    "@types/react-dom": "^18.2.0",
+    "typescript": "^5.0.0",
+    "tailwindcss": "^4.0.0",
+    "lucide-react": "latest",
+    "jspdf": "^2.5.1",
+    "@types/jspdf": "^2.3.0",
+    "date-fns": "^2.30.0"
+  },
+  "scripts": {
+    "dev": "vite",
+    "build": "tsc && vite build",
+    "preview": "vite preview"
+  }
+}
