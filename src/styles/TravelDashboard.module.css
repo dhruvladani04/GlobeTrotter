@@ -1,0 +1,827 @@
+    /* Dashboard Layout */
+.dashboard {
+    min-height: 100vh;
+    background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+  }
+  
+  .loadingScreen {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+  }
+  
+  .loadingContent {
+    text-align: center;
+  }
+  
+  .loadingScreenText {
+    color: #6b7280;
+    margin-top: 1rem;
+    font-size: 1.125rem;
+  }
+  
+  .loginPrompt {
+    min-height: 100vh;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: linear-gradient(135deg, #eff6ff 0%, #e0e7ff 100%);
+  }
+  
+  .loginPromptContent {
+    text-align: center;
+    background: white;
+    padding: 3rem;
+    border-radius: 1rem;
+    box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1);
+  }
+  
+  /* Header */
+  .header {
+    background: white;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    border-bottom: 1px solid #e5e7eb;
+  }
+  
+  .headerContent {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 0 1rem;
+  }
+  
+  .headerInfo {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    padding: 1.5rem 0;
+  }
+  
+  .welcomeTitle {
+    font-size: 1.875rem;
+    font-weight: 700;
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    background-clip: text;
+    -webkit-background-clip: text;
+    -webkit-text-fill-color: transparent;
+    margin: 0;
+  }
+  
+  .welcomeSubtitle {
+    color: #6b7280;
+    margin: 0.25rem 0 0 0;
+  }
+  
+  .logoutButton {
+    background: linear-gradient(135deg, #ef4444 0%, #dc2626 100%);
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.2s;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+  
+  .logoutButton:hover {
+    background: linear-gradient(135deg, #dc2626 0%, #b91c1c 100%);
+    transform: scale(1.05);
+  }
+  
+  /* Main Content */
+  .mainContent {
+    max-width: 80rem;
+    margin: 0 auto;
+    padding: 2rem 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 2rem;
+  }
+  
+  /* Section */
+  .section {
+    margin-bottom: 2rem;
+  }
+  
+  .sectionHeader {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+    margin-bottom: 1.5rem;
+  }
+  
+  .sectionIcon {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    padding: 0.5rem;
+    border-radius: 0.5rem;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+  }
+  
+  .sectionIcon svg {
+    color: white;
+  }
+  
+  .sectionTitle {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0;
+  }
+  
+  /* Icons */
+  .iconSmall {
+    width: 1rem;
+    height: 1rem;
+  }
+  
+  .iconMedium {
+    width: 1.5rem;
+    height: 1.5rem;
+  }
+  
+  .iconLarge {
+    width: 2rem;
+    height: 2rem;
+  }
+  
+  .rupeeSymbol {
+    font-size: 2rem;
+    font-weight: 700;
+  }
+  
+  /* Trips Grid */
+  .tripsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(500px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  .liveTripsGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(350px, 1fr));
+    gap: 1.5rem;
+  }
+  
+  /* Trip Cards */
+  .tripCard {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s;
+  }
+  
+  .tripCard:hover {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    transform: translateY(-0.25rem);
+  }
+  
+  .tripCardHeader {
+    background: linear-gradient(135deg, #10b981 0%, #059669 100%);
+    padding: 1rem;
+  }
+  
+  .tripCardTitle {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+  }
+  
+  .statusBadgeContainer {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+  }
+  
+  .statusBadge {
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.875rem;
+    font-weight: 600;
+  }
+  
+  .statusBadgeGreen {
+    background-color: #dcfce7;
+    color: #166534;
+  }
+  
+  .statusBadgeYellow {
+    background-color: #fef3c7;
+    color: #92400e;
+  }
+  
+  .statusBadgeRed {
+    background-color: #fee2e2;
+    color: #991b1b;
+  }
+  
+  .tripCardContent {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .tripDetailsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  
+  .tripDetailLabel {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0;
+  }
+  
+  .tripDetailValue {
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+  }
+  
+  .tripCost {
+    font-weight: 700;
+    color: #059669;
+    font-size: 1.125rem;
+    margin: 0;
+  }
+  
+  .managerContact {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.75rem;
+    background-color: #dbeafe;
+    border-radius: 0.5rem;
+  }
+  
+  .managerContact span {
+    font-size: 0.875rem;
+    color: #374151;
+  }
+  
+  /* Live Trip Cards */
+  .liveTripCard {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.25);
+    overflow: hidden;
+    border: 1px solid #e5e7eb;
+    transition: all 0.3s;
+  }
+  
+  .liveTripCard:hover {
+    box-shadow: 0 25px 50px -12px rgba(0, 0, 0, 0.4);
+    transform: translateY(-0.25rem);
+  }
+  
+  .liveTripHeader {
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    padding: 1rem;
+  }
+  
+  .liveTripTitle {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: white;
+    margin: 0;
+  }
+  
+  .liveTripLocation {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.5rem;
+    color: #ddd6fe;
+  }
+  
+  .liveTripLocation span {
+    font-size: 0.875rem;
+  }
+  
+  .liveTripContent {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .liveTripDetailsGrid {
+    display: grid;
+    grid-template-columns: repeat(2, 1fr);
+    gap: 1rem;
+  }
+  
+  .liveTripPrice {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #059669;
+    margin: 0;
+  }
+  
+  .citiesInfo {
+    font-size: 0.875rem;
+    color: #1f2937;
+    background-color: #dbeafe;
+    padding: 0.5rem;
+    border-radius: 0.25rem;
+    margin: 0;
+  }
+  
+  .liveTripFooter {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding-top: 1rem;
+    border-top: 1px solid #e5e7eb;
+  }
+  
+  .viewDetailsButton {
+    color: #2563eb;
+    font-weight: 600;
+    font-size: 0.875rem;
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+    background: none;
+    border: none;
+    cursor: pointer;
+    transition: color 0.2s;
+  }
+  
+  .viewDetailsButton:hover {
+    color: #1d4ed8;
+  }
+  
+  .bookingButtonContainer {
+    padding-top: 0.5rem;
+  }
+  
+  .bookNowButton {
+    width: 100%;
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    color: white;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+  
+  .bookNowButton:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%);
+    transform: scale(1.05);
+  }
+  
+  .alreadyBookedButton {
+    width: 100%;
+    background-color: #dcfce7;
+    color: #166534;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  
+  .notAvailableButton {
+    width: 100%;
+    background-color: #f3f4f6;
+    color: #6b7280;
+    padding: 0.75rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    text-align: center;
+  }
+  
+  /* Empty State */
+  .emptyState {
+    background: white;
+    border-radius: 1rem;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+    padding: 3rem;
+    text-align: center;
+  }
+  
+  .emptyStateIcon {
+    width: 4rem;
+    height: 4rem;
+    background-color: #f3f4f6;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    margin: 0 auto 1rem auto;
+  }
+  
+  .emptyStateIcon svg {
+    color: #9ca3af;
+  }
+  
+  .emptyStateTitle {
+    font-size: 1.25rem;
+    font-weight: 600;
+    color: #111827;
+    margin: 0 0 0.5rem 0;
+  }
+  
+  .emptyStateText {
+    color: #6b7280;
+    margin: 0;
+  }
+  
+  /* Modal Styles */
+  .modalOverlay {
+    position: fixed;
+    top: 0;
+    left: 0;
+    right: 0;
+    bottom: 0;
+    background-color: rgba(0, 0, 0, 0.5);
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    z-index: 50;
+    padding: 1rem;
+  }
+  
+  .modalContainer {
+    background: white;
+    border-radius: 1rem;
+    max-width: 64rem;
+    width: 100%;
+    max-height: 90vh;
+    overflow: hidden;
+  }
+  
+  .modalHeader {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    padding: 1.5rem;
+    border-bottom: 1px solid #e5e7eb;
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    color: white;
+  }
+  
+  .modalTitle {
+    font-size: 1.5rem;
+    font-weight: 700;
+    margin: 0;
+  }
+  
+  .modalLocation {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    color: #ddd6fe;
+  }
+  
+  .closeButton {
+    color: white;
+    background: rgba(255, 255, 255, 0.1);
+    border: none;
+    border-radius: 50%;
+    padding: 0.5rem;
+    cursor: pointer;
+    transition: background-color 0.2s;
+  }
+  
+  .closeButton:hover {
+    background-color: rgba(255, 255, 255, 0.2);
+  }
+  
+  .modalContent {
+    overflow-y: auto;
+    max-height: calc(90vh - 12.5rem);
+  }
+  
+  .modalBody {
+    padding: 1.5rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1.5rem;
+  }
+  
+  /* Overview Cards in Modal */
+  .overviewGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+    gap: 1rem;
+  }
+  
+  .overviewCard {
+    background: linear-gradient(135deg, #eff6ff 0%, #dbeafe 100%);
+    padding: 1rem;
+    border-radius: 0.75rem;
+  }
+  
+  .overviewCardGreen {
+    background: linear-gradient(135deg, #f0fdf4 0%, #dcfce7 100%);
+  }
+  
+  .overviewCardPurple {
+    background: linear-gradient(135deg, #faf5ff 0%, #f3e8ff 100%);
+  }
+  
+  .overviewCardOrange {
+    background: linear-gradient(135deg, #fff7ed 0%, #fed7aa 100%);
+  }
+  
+  .overviewCardContent {
+    display: flex;
+    align-items: center;
+    gap: 0.75rem;
+  }
+  
+  .overviewCardContent svg {
+    color: #2563eb;
+  }
+  
+  .overviewCardGreen svg {
+    color: #059669;
+  }
+  
+  .overviewCardPurple svg {
+    color: #7c3aed;
+  }
+  
+  .overviewCardOrange svg {
+    color: #ea580c;
+  }
+  
+  .overviewLabel {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0;
+  }
+  
+  .overviewValue {
+    font-weight: 600;
+    color: #111827;
+    margin: 0;
+  }
+  
+  /* Itinerary */
+  .itineraryTitle {
+    font-size: 1.25rem;
+    font-weight: 700;
+    color: #111827;
+    margin: 0 0 1rem 0;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+  }
+  
+  .itineraryTitle svg {
+    color: #2563eb;
+  }
+  
+  .loadingContainer {
+    text-align: center;
+    padding: 2rem 0;
+  }
+  
+  .loadingText {
+    color: #6b7280;
+    margin-top: 0.5rem;
+  }
+  
+  .spinner {
+    width: 3rem;
+    height: 3rem;
+    border: 2px solid #e5e7eb;
+    border-top: 2px solid #2563eb;
+    border-radius: 50%;
+    margin: 0 auto;
+    animation: spin 1s linear infinite;
+  }
+  
+  @keyframes spin {
+    0% { transform: rotate(0deg); }
+    100% { transform: rotate(360deg); }
+  }
+  
+  .itineraryContainer {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .dayCard {
+    border: 1px solid #e5e7eb;
+    border-radius: 0.75rem;
+    overflow: hidden;
+  }
+  
+  .dayHeader {
+    background: linear-gradient(135deg, #3b82f6 0%, #8b5cf6 100%);
+    color: white;
+    padding: 1rem;
+  }
+  
+  .dayTitle {
+    font-size: 1.125rem;
+    font-weight: 600;
+    margin: 0;
+  }
+  
+  .transportInfo {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    color: #ddd6fe;
+  }
+  
+  .transportText {
+    font-size: 0.875rem;
+  }
+  
+  .dayContent {
+    padding: 1rem;
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+  }
+  
+  .section {
+    margin-bottom: 1rem;
+  }
+  
+  .section:last-child {
+    margin-bottom: 0;
+  }
+  
+  .sectionTitle {
+    font-weight: 600;
+    color: #1f2937;
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    margin: 0 0 0.5rem 0;
+    font-size: 1rem;
+  }
+  
+  .sectionTitle svg {
+    color: #ef4444;
+  }
+  
+  .itemGrid {
+    display: grid;
+    grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 0.75rem;
+  }
+  
+  .itemCard {
+    background-color: #f9fafb;
+    border-radius: 0.5rem;
+    padding: 0.75rem;
+  }
+  
+  .itemTitle {
+    font-weight: 500;
+    color: #111827;
+    margin: 0;
+    font-size: 0.9rem;
+  }
+  
+  .itemDescription {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0.25rem 0 0 0;
+  }
+  
+  .itemDetails {
+    font-size: 0.875rem;
+    color: #6b7280;
+    margin: 0.25rem 0 0 0;
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+  }
+  
+  .mealsIncluded {
+    color: #059669;
+  }
+  
+  .activityMeta {
+    display: flex;
+    justify-content: space-between;
+  }
+  
+  .categoryTag {
+    font-size: 0.75rem;
+    background-color: #dbeafe;
+    color: #1e40af;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.25rem;
+    display: inline-block;
+    margin: 0;
+  }
+  
+  /* Modal Footer */
+  .modalFooter {
+    padding: 1.5rem;
+    border-top: 1px solid #e5e7eb;
+    background-color: #f9fafb;
+  }
+  
+  .modalFooterContent {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  
+  .totalPrice {
+    font-size: 1.5rem;
+    font-weight: 700;
+    color: #111827;
+  }
+  
+  .bookedButton {
+    background-color: #10b981;
+    color: white;
+    padding: 0.75rem 1.5rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+  }
+  
+  .bookButton {
+    background: linear-gradient(135deg, #2563eb 0%, #7c3aed 100%);
+    color: white;
+    padding: 0.75rem 2rem;
+    border-radius: 0.75rem;
+    font-weight: 600;
+    border: none;
+    cursor: pointer;
+    transition: all 0.3s;
+    box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1);
+  }
+  
+  .bookButton:hover {
+    background: linear-gradient(135deg, #1d4ed8 0%, #6d28d9 100%);
+    transform: scale(1.05);
+  }
+  
+  /* Responsive Design */
+  @media (max-width: 768px) {
+    .headerInfo {
+      flex-direction: column;
+      gap: 1rem;
+      text-align: center;
+    }
+    
+    .tripsGrid {
+      grid-template-columns: 1fr;
+    }
+    
+    .liveTripsGrid {
+      grid-template-columns: 1fr;
+    }
+    
+    .overviewGrid {
+      grid-template-columns: repeat(2, 1fr);
+    }
+    
+    .tripDetailsGrid {
+      grid-template-columns: 1fr;
+    }
+    
+    .liveTripDetailsGrid {
+      grid-template-columns: 1fr;
+    }
+    
+    .modalFooterContent {
+      flex-direction: column;
+      gap: 1rem;
+    }
+    
+    .itemGrid {
+      grid-template-columns: 1fr;
+    }
+  }
+  
+  @media (max-width: 480px) {
+    .overviewGrid {
+      grid-template-columns: 1fr;
+    }
+    
+    .mainContent {
+      padding: 1rem;
+    }
+    
+    .modalOverlay {
+      padding: 0.5rem;
+    }
+  }
