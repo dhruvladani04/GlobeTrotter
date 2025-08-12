@@ -1,201 +1,376 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, MapPin, Users, Phone, Star, X, ChevronRight, Plane, Car, Bus, Train, Hotel, Camera, Download, Plus, Heart, Award } from 'lucide-react';
-import styles from '../../styles/TravelDashboard.module.css';
+import { Calendar, MapPin, Users, Phone, Star, X, ChevronRight, Plane, Car, Bus, Train, Hotel, Camera, Download, Plus, Heart, Award, User } from 'lucide-react';import styles from '../../styles/TravelDashboard.module.css';
 import { useRouter } from "next/router";
 import TravelChatbot from '../../components/TravelChatbot';
 import Script from 'next/script'; // RAZORPAY CHANGE: Import Next.js Script component
+import UserProfilePopup from '../../components/UserProfilePopup';
 
 // PDF Generation utility functions (code remains the same)
 const generatePDF = async (trip, itinerary) => {
-  // Create a new jsPDF instance
   const { jsPDF } = window.jspdf || window;
   if (!jsPDF) {
     alert("jsPDF failed to load");
     return;
   }
-  const doc = new jsPDF();
   
+  const doc = new jsPDF();
   let yPosition = 20;
-  const pageWidth = 210; // A4 width in mm
+  const pageWidth = 210;
+  const pageHeight = 297;
   const margin = 20;
   const contentWidth = pageWidth - (margin * 2);
+  const centerX = pageWidth / 2;
   
-  // Helper function to add a new page if needed
+  // Color palette (RGB values)
+  const colors = {
+    primary: [41, 98, 255],
+    secondary: [16, 185, 129], 
+    accent: [245, 158, 11],
+    danger: [239, 68, 68],
+    dark: [31, 41, 55],
+    gray: [107, 114, 128],
+    lightGray: [229, 231, 235],
+    success: [34, 197, 94],
+    background: [248, 250, 252]
+  };
+  
+  // Helper functions
+  const setTextColor = (colorArray) => doc.setTextColor(...colorArray);
+  const setFillColor = (colorArray) => doc.setFillColor(...colorArray);
+  const setDrawColor = (colorArray) => doc.setDrawColor(...colorArray);
+  
   const checkPageBreak = (requiredHeight = 20) => {
-    if (yPosition + requiredHeight > 270) { // 270 is near bottom of A4
+    if (yPosition + requiredHeight > pageHeight - 30) {
       doc.addPage();
-      yPosition = 20;
+      drawPageBackground();
+      yPosition = 30;
+      return true;
+    }
+    return false;
+  };
+  
+  const drawPageBackground = () => {
+    // Light background
+    setFillColor(colors.background);
+    doc.rect(0, 0, pageWidth, pageHeight, 'F');
+    
+    // Header accent bar
+    setFillColor(colors.primary);
+    doc.rect(0, 0, pageWidth, 8, 'F');
+    
+    // Side accents
+    setFillColor(colors.lightGray);
+    doc.rect(0, 8, 3, pageHeight - 16, 'F');
+    doc.rect(pageWidth - 3, 8, 3, pageHeight - 16, 'F');
+  };
+  
+  const drawCard = (x, y, width, height, bgColor = [255, 255, 255], borderColor = colors.lightGray, shadowOffset = 2) => {
+    // Shadow
+    setFillColor([0, 0, 0, 0.1]);
+    doc.rect(x + shadowOffset, y + shadowOffset, width, height, 'F');
+    
+    // Main card
+    setFillColor(bgColor);
+    setDrawColor(borderColor);
+    doc.setLineWidth(0.5);
+    doc.rect(x, y, width, height, 'FD');
+    
+    return { contentX: x + 4, contentY: y + 6 };
+  };
+  
+  const drawRoadElement = (x, y, type = 'dot', size = 4, color = colors.primary) => {
+    setFillColor(color);
+    setDrawColor([255, 255, 255]);
+    doc.setLineWidth(1);
+    
+    switch(type) {
+      case 'start':
+        doc.circle(x, y, size + 2, 'FD');
+        setFillColor([255, 255, 255]);
+        doc.circle(x, y, size, 'F');
+        setTextColor(color);
+        doc.setFontSize(8);
+        doc.text('START', x, y + 1, { align: 'center' });
+        break;
+      case 'end':
+        doc.circle(x, y, size + 2, 'FD');
+        setFillColor([255, 255, 255]);
+        doc.circle(x, y, size, 'F');
+        setTextColor(color);
+        doc.setFontSize(8);
+        doc.text('END', x, y + 1, { align: 'center' });
+        break;
+      case 'milestone':
+        doc.circle(x, y, size + 1, 'FD');
+        setFillColor([255, 255, 255]);
+        doc.circle(x, y, size - 1, 'F');
+        break;
+      default:
+        doc.circle(x, y, size, 'FD');
     }
   };
   
-  // Header
-  doc.setFontSize(20);
-  doc.setTextColor(41, 98, 255);
-  doc.text(trip.trip?.title || 'Trip Itinerary', margin, yPosition);
-  yPosition += 15;
+  const drawConnectingLine = (startY, endY, x = centerX) => {
+    setDrawColor(colors.gray);
+    doc.setLineWidth(3);
+    doc.line(x, startY, x, endY);
+    
+    // Road dashes
+    setDrawColor(colors.lightGray);
+    doc.setLineWidth(1);
+    for (let dashY = startY; dashY < endY; dashY += 8) {
+      doc.line(x - 1, dashY, x + 1, Math.min(dashY + 4, endY));
+    }
+  };
+  
+  // Start drawing
+  drawPageBackground();
+  
+  // HEADER SECTION
+  yPosition = 25;
+  
+  // Main title
+  doc.setFontSize(28);
+  setTextColor(colors.dark);
+  doc.text(trip.trip?.title || 'Travel Roadmap', centerX, yPosition, { align: 'center' });
+  
+  yPosition += 12;
+  doc.setFontSize(14);
+  setTextColor(colors.gray);
+  doc.text(`${trip.trip?.home_location} • ${trip.trip?.total_days} Days Journey`, centerX, yPosition, { align: 'center' });
+  
+  yPosition += 20;
+  
+  // Trip overview card
+  const overviewHeight = 45;
+  let cardPos = drawCard(margin, yPosition, contentWidth, overviewHeight, [255, 255, 255], colors.primary, 3);
+  
+  // Header bar for overview
+  setFillColor(colors.primary);
+  doc.rect(margin, yPosition, contentWidth, 12, 'F');
   
   doc.setFontSize(12);
-  doc.setTextColor(100, 100, 100);
-  doc.text(`${trip.trip?.home_location} • ${trip.trip?.total_days} days`, margin, yPosition);
-  yPosition += 10;
+  setTextColor([255, 255, 255]);
+  doc.text('JOURNEY OVERVIEW', margin + 5, yPosition + 8);
   
-  // Trip Overview Box
-  checkPageBreak(40);
-  doc.setDrawColor(230, 230, 230);
-  doc.rect(margin, yPosition, contentWidth, 35);
-  
-  doc.setFontSize(14);
-  doc.setTextColor(0, 0, 0);
-  doc.text('Trip Overview', margin + 5, yPosition + 10);
-  
+  // Overview content
   doc.setFontSize(10);
-  doc.setTextColor(60, 60, 60);
-  doc.text(`Duration: ${trip.trip?.total_days} days`, margin + 5, yPosition + 20);
-  doc.text(`Total Cost: ₹${trip.final_cost.toLocaleString()}`, margin + 5, yPosition + 25);
-  doc.text(`Manager: ${trip.manager_contact}`, margin + 5, yPosition + 30);
-  doc.text(`Start Date: ${new Date(trip.start_date).toLocaleDateString()}`, margin + 90, yPosition + 20);
+  setTextColor(colors.dark);
+  doc.text(`Duration: ${trip.trip?.total_days} days`, cardPos.contentX, cardPos.contentY + 12);
+  doc.text(`Total Budget: Rs. ${trip.final_cost.toLocaleString()}`, cardPos.contentX, cardPos.contentY + 22);
+  doc.text(`Trip Manager: ${trip.manager_contact}`, cardPos.contentX, cardPos.contentY + 32);
   
-  yPosition += 45;
+  const startDate = new Date(trip.start_date);
+  doc.text(`Start Date: ${startDate.toLocaleDateString()}`, cardPos.contentX + 85, cardPos.contentY + 12);
   
-  // Budget Breakdown
-  checkPageBreak(30);
+  yPosition += overviewHeight + 15;
+  
+  // Budget breakdown
+  checkPageBreak(50);
+  
   doc.setFontSize(16);
-  doc.setTextColor(41, 98, 255);
-  doc.text('Budget Breakdown', margin, yPosition);
-  yPosition += 10;
+  setTextColor(colors.dark);
+  doc.text('BUDGET BREAKDOWN', margin, yPosition);
+  yPosition += 12;
   
+  // Calculate costs
   let totalHotelCost = 0;
   let totalActivityCost = 0;
   let totalTransportCost = 0;
   
-  // Calculate costs from itinerary
   itinerary.forEach(day => {
-    day.hotels.forEach(hotel => {
-      totalHotelCost += hotel.cost_per_night || 0;
-    });
-    day.activities.forEach(activity => {
-      totalActivityCost += activity.cost || 0;
-    });
+    if (day.hotels && Array.isArray(day.hotels)) {
+      day.hotels.forEach(hotel => totalHotelCost += hotel.cost_per_night || 0);
+    }
+    if (day.activities && Array.isArray(day.activities)) {
+      day.activities.forEach(activity => totalActivityCost += activity.cost || 0);
+    }
   });
   
-  // Estimate transport cost as remainder
   totalTransportCost = Math.max(0, trip.final_cost - totalHotelCost - totalActivityCost);
   
-  doc.setFontSize(10);
-  doc.setTextColor(60, 60, 60);
-  doc.text(`Accommodation: ₹${totalHotelCost.toLocaleString()}`, margin, yPosition);
-  doc.text(`Activities: ₹${totalActivityCost.toLocaleString()}`, margin + 60, yPosition);
-  doc.text(`Transport: ₹${totalTransportCost.toLocaleString()}`, margin + 120, yPosition);
-  yPosition += 15;
+  // Budget cards
+  const budgetCardWidth = (contentWidth - 10) / 3;
+  const budgets = [
+    { label: 'Accommodation', amount: totalHotelCost, color: colors.secondary },
+    { label: 'Activities', amount: totalActivityCost, color: colors.accent },
+    { label: 'Transport', amount: totalTransportCost, color: colors.primary }
+  ];
   
-  // Day-wise Itinerary
-  doc.setFontSize(16);
-  doc.setTextColor(41, 98, 255);
-  doc.text('Day-wise Itinerary', margin, yPosition);
-  yPosition += 15;
-  
-  itinerary.forEach((dayData, index) => {
-    checkPageBreak(50);
+  budgets.forEach((budget, index) => {
+    const cardX = margin + (index * (budgetCardWidth + 5));
+    let budgetCardPos = drawCard(cardX, yPosition, budgetCardWidth, 30, [255, 255, 255], budget.color);
     
-    // Day header
-    doc.setFillColor(248, 249, 250);
-    doc.rect(margin, yPosition - 5, contentWidth, 12, 'F');
+    setFillColor(budget.color);
+    doc.rect(cardX, yPosition, budgetCardWidth, 8, 'F');
     
-    doc.setFontSize(14);
-    doc.setTextColor(0, 0, 0);
-    doc.text(`Day ${dayData.day}`, margin + 3, yPosition + 3);
+    doc.setFontSize(8);
+    setTextColor([255, 255, 255]);
+    doc.text(budget.label.toUpperCase(), cardX + 2, yPosition + 5);
     
-    if (dayData.transport) {
-      doc.setFontSize(10);
-      doc.setTextColor(100, 100, 100);
-      doc.text(`Transport: ${dayData.transport}`, margin + 50, yPosition + 3);
-    }
-    
-    yPosition += 15;
-    
-    // Cities
-    if (dayData.cities.length > 0) {
-      checkPageBreak(20);
-      doc.setFontSize(12);
-      doc.setTextColor(220, 38, 127);
-      doc.text('Cities to Visit:', margin + 5, yPosition);
-      yPosition += 8;
-      
-      dayData.cities.forEach(city => {
-        checkPageBreak(10);
-        doc.setFontSize(10);
-        doc.setTextColor(60, 60, 60);
-        doc.text(`• ${city.name}, ${city.country}`, margin + 10, yPosition);
-        if (city.description && city.description.length < 80) {
-          yPosition += 5;
-          doc.setTextColor(100, 100, 100);
-          doc.text(`  ${city.description}`, margin + 15, yPosition);
-        }
-        yPosition += 8;
-      });
-      yPosition += 3;
-    }
-    
-    // Hotels
-    if (dayData.hotels.length > 0) {
-      checkPageBreak(20);
-      doc.setFontSize(12);
-      doc.setTextColor(16, 185, 129);
-      doc.text('Accommodation:', margin + 5, yPosition);
-      yPosition += 8;
-      
-      dayData.hotels.forEach(hotel => {
-        checkPageBreak(15);
-        doc.setFontSize(10);
-        doc.setTextColor(60, 60, 60);
-        doc.text(`• ${hotel.name} - ₹${hotel.cost_per_night}/night`, margin + 10, yPosition);
-        if (hotel.meals_included) {
-          yPosition += 5;
-          doc.setTextColor(16, 185, 129);
-          doc.text('  ✓ Meals included', margin + 15, yPosition);
-        }
-        yPosition += 8;
-      });
-      yPosition += 3;
-    }
-    
-    // Activities
-    if (dayData.activities.length > 0) {
-      checkPageBreak(20);
-      doc.setFontSize(12);
-      doc.setTextColor(245, 158, 11);
-      doc.text('Activities:', margin + 5, yPosition);
-      yPosition += 8;
-      
-      dayData.activities.forEach(activity => {
-        checkPageBreak(15);
-        doc.setFontSize(10);
-        doc.setTextColor(60, 60, 60);
-        doc.text(`• ${activity.name} - ₹${activity.cost} (${activity.duration_hours}h)`, margin + 10, yPosition);
-        yPosition += 5;
-        if (activity.category) {
-          doc.setTextColor(100, 100, 100);
-          doc.text(`  Category: ${activity.category}`, margin + 15, yPosition);
-          yPosition += 5;
-        }
-        yPosition += 3;
-      });
-      yPosition += 3;
-    }
-    
-    yPosition += 8; // Space between days
+    doc.setFontSize(12);
+    setTextColor(colors.dark);
+    doc.text(`Rs. ${budget.amount.toLocaleString()}`, budgetCardPos.contentX, budgetCardPos.contentY + 15);
   });
   
+  yPosition += 45;
+  
+  // ROADMAP SECTION
+  checkPageBreak(60);
+  
+  doc.setFontSize(18);
+  setTextColor(colors.primary);
+  doc.text('TRAVEL ROADMAP', centerX, yPosition, { align: 'center' });
+  yPosition += 20;
+  
+  // Start point
+  drawRoadElement(centerX, yPosition, 'start', 8, colors.success);
+  yPosition += 25;
+  
+  // Process each day
+  itinerary.forEach((dayData, dayIndex) => {
+    checkPageBreak(100);
+    
+    // Day milestone
+    drawRoadElement(centerX, yPosition, 'milestone', 6, colors.primary);
+    
+    // Day number inside milestone
+    doc.setFontSize(10);
+    setTextColor([255, 255, 255]);
+    doc.text(dayData.day.toString(), centerX, yPosition + 2, { align: 'center' });
+    
+    // Day content - alternating sides
+    const isLeftSide = dayIndex % 2 === 0;
+    const contentX = isLeftSide ? margin : centerX + 30;
+    const maxContentWidth = isLeftSide ? centerX - margin - 20 : contentWidth - (centerX - margin) - 30;
+    
+    let contentY = yPosition - 10;
+    
+    // Day header card
+    let dayHeaderPos = drawCard(contentX, contentY, maxContentWidth, 20, [255, 255, 255], colors.primary);
+    
+    setFillColor(colors.primary);
+    doc.rect(contentX, contentY, maxContentWidth, 8, 'F');
+    
+    doc.setFontSize(10);
+    setTextColor([255, 255, 255]);
+    doc.text(`DAY ${dayData.day}`, contentX + 3, contentY + 5);
+    
+    if (dayData.transport) {
+      setTextColor([255, 255, 255]);
+      doc.text(`Transport: ${dayData.transport}`, contentX + 35, contentY + 5);
+    }
+    
+    contentY += 25;
+    
+    // Cities section
+    if (dayData.cities && dayData.cities.length > 0) {
+      checkPageBreak(30);
+      const citiesHeight = 15 + (dayData.cities.length * 6);
+      let citiesPos = drawCard(contentX, contentY, maxContentWidth, citiesHeight, [254, 242, 242], colors.danger);
+      
+      doc.setFontSize(9);
+      setTextColor(colors.danger);
+      doc.text('DESTINATIONS', citiesPos.contentX, citiesPos.contentY);
+      
+      dayData.cities.forEach((city, cityIndex) => {
+        doc.setFontSize(8);
+        setTextColor(colors.dark);
+        const cityText = `${city.name}, ${city.country}`;
+        doc.text(`• ${cityText}`, citiesPos.contentX + 2, citiesPos.contentY + 8 + (cityIndex * 6));
+      });
+      
+      contentY += citiesHeight + 8;
+    }
+    
+    // Hotels section
+    if (dayData.hotels && dayData.hotels.length > 0) {
+      checkPageBreak(35);
+      const hotelsHeight = 15 + (dayData.hotels.length * 12);
+      let hotelsPos = drawCard(contentX, contentY, maxContentWidth, hotelsHeight, [240, 253, 250], colors.secondary);
+      
+      doc.setFontSize(9);
+      setTextColor(colors.secondary);
+      doc.text('ACCOMMODATION', hotelsPos.contentX, hotelsPos.contentY);
+      
+      dayData.hotels.forEach((hotel, hotelIndex) => {
+        doc.setFontSize(8);
+        setTextColor(colors.dark);
+        doc.text(`• ${hotel.name}`, hotelsPos.contentX + 2, hotelsPos.contentY + 8 + (hotelIndex * 12));
+        doc.text(`  Rs. ${hotel.cost_per_night}/night`, hotelsPos.contentX + 4, hotelsPos.contentY + 14 + (hotelIndex * 12));
+        
+        if (hotel.meals_included) {
+          setTextColor(colors.secondary);
+          doc.text('  * Meals included', hotelsPos.contentX + 4, hotelsPos.contentY + 20 + (hotelIndex * 12));
+        }
+      });
+      
+      contentY += hotelsHeight + 8;
+    }
+    
+    // Activities section
+    if (dayData.activities && dayData.activities.length > 0) {
+      checkPageBreak(35);
+      const activitiesHeight = 15 + (dayData.activities.length * 15);
+      let activitiesPos = drawCard(contentX, contentY, maxContentWidth, activitiesHeight, [255, 251, 235], colors.accent);
+      
+      doc.setFontSize(9);
+      setTextColor(colors.accent);
+      doc.text('ACTIVITIES', activitiesPos.contentX, activitiesPos.contentY);
+      
+      dayData.activities.forEach((activity, actIndex) => {
+        doc.setFontSize(8);
+        setTextColor(colors.dark);
+        doc.text(`• ${activity.name}`, activitiesPos.contentX + 2, activitiesPos.contentY + 8 + (actIndex * 15));
+        doc.text(`  Rs. ${activity.cost} • ${activity.duration_hours} hours`, activitiesPos.contentX + 4, activitiesPos.contentY + 14 + (actIndex * 15));
+        
+        if (activity.category) {
+          setTextColor(colors.gray);
+          doc.text(`  Category: ${activity.category}`, activitiesPos.contentX + 4, activitiesPos.contentY + 20 + (actIndex * 15));
+        }
+      });
+      
+      contentY += activitiesHeight + 8;
+    }
+    
+    // Move to next day position
+    yPosition = Math.max(contentY + 10, yPosition + 40);
+    
+    // Draw connecting line to next day (if not last day)
+    if (dayIndex < itinerary.length - 1) {
+      drawConnectingLine(yPosition - 35, yPosition - 10);
+    }
+  });
+  
+  // End point
+  yPosition += 15;
+  drawConnectingLine(yPosition - 25, yPosition - 5);
+  drawRoadElement(centerX, yPosition, 'end', 8, colors.danger);
+  
+  yPosition += 20;
+  
   // Footer
-  checkPageBreak(20);
-  yPosition = Math.max(yPosition, 260); // Ensure footer is at bottom
+  checkPageBreak(25);
+  
+  setFillColor(colors.lightGray);
+  doc.rect(0, pageHeight - 20, pageWidth, 20, 'F');
+  
   doc.setFontSize(8);
-  doc.setTextColor(150, 150, 150);
-  doc.text(`Generated on ${new Date().toLocaleDateString()}`, margin, yPosition);
-  doc.text('Travel Itinerary & Budget', pageWidth - margin - 50, yPosition);
+  setTextColor(colors.gray);
+  doc.text(`Generated on ${new Date().toLocaleDateString()}`, margin, pageHeight - 8);
+  doc.text('Travel Roadmap & Itinerary', pageWidth - margin - 50, pageHeight - 8);
+  
+  // Add page numbers
+  const totalPages = doc.internal.getNumberOfPages();
+  for (let i = 1; i <= totalPages; i++) {
+    doc.setPage(i);
+    doc.setFontSize(8);
+    setTextColor(colors.gray);
+    doc.text(`Page ${i} of ${totalPages}`, pageWidth - margin - 15, 15);
+  }
   
   // Save the PDF
-  const fileName = `${trip.trip?.title?.replace(/[^a-zA-Z0-9]/g, '_') || 'trip'}_itinerary.pdf`;
+  const fileName = `${trip.trip?.title?.replace(/[^a-zA-Z0-9]/g, '_') || 'Travel'}_Roadmap.pdf`;
   doc.save(fileName);
 };
 const loadJsPDF = () => {
@@ -630,7 +805,7 @@ export default function EnhancedTravelDashboard() {
   const [showTripModal, setShowTripModal] = useState(false);
   const [activeTab, setActiveTab] = useState('myTrips');
   const router = useRouter();
-
+  const [showProfileModal, setShowProfileModal] = useState(false);
   // RAZORPAY CHANGE: Add state to manage payment processing
   const [isPaying, setIsPaying] = useState(false);
 
@@ -904,7 +1079,11 @@ export default function EnhancedTravelDashboard() {
     setSelectedTrip(trip);
     setShowTripModal(true);
   };
-
+  const handleUserUpdate = (updatedUser) => {
+    setUser(updatedUser);
+    // Also update localStorage to keep it in sync
+    localStorage.setItem('userData', JSON.stringify(updatedUser));
+  };
   const openCommunityTripModal = (communityTrip) => {
     const adaptedTripForModal = {
       id: communityTrip.id,
@@ -966,32 +1145,41 @@ export default function EnhancedTravelDashboard() {
       />
       {/* Header */}
       <header className={styles.header}>
-        <div className={styles.headerContent}>
-          <div className={styles.headerInfo}>
-            <div>
-              <h1 className={styles.welcomeTitle}>
-                Welcome back, {user?.name}! 👋
-              </h1>
-              <p className={styles.welcomeSubtitle}>Ready for your next adventure?</p>
-            </div>
-            <div className={styles.headerActions}>
-              <button
-                onClick={() => router.push('/create-trip')}
-                className={styles.createTripButton}
-              >
-                <Plus className={styles.iconSmall} />
-                Create Custom Trip
-              </button>
-              <button 
-                onClick={handleLogout}
-                className={styles.logoutButton}
-              >
-                Logout
-              </button>
-            </div>
-          </div>
-        </div>
-      </header>
+  <div className={styles.headerContent}>
+    <div className={styles.headerInfo}>
+      <div>
+        <h1 className={styles.welcomeTitle}>
+          Welcome back, {user?.name}! 👋
+        </h1>
+        <p className={styles.welcomeSubtitle}>Ready for your next adventure?</p>
+      </div>
+      <div className={styles.headerActions}>
+        <button
+          onClick={() => setShowProfileModal(true)}
+          className={styles.profileButton}
+          title="Manage your profile"
+        >
+          <User className={styles.iconSmall} />
+          <span className={styles.buttonText}>Profile</span>
+        </button>
+        <button
+          onClick={() => router.push('/create-trip')}
+          className={styles.createTripButton}
+        >
+          <Plus className={styles.iconSmall} />
+          <span className={styles.buttonText}>Create Custom Trip</span>
+        </button>
+        <button 
+          onClick={handleLogout}
+          className={styles.logoutButton}
+        >
+          <span className={styles.buttonText}>Logout</span>
+        </button>
+      </div>
+    </div>
+  </div>
+</header>
+
 
       <div className={styles.mainContent}>
         {/* Navigation Tabs */}
@@ -1279,6 +1467,14 @@ export default function EnhancedTravelDashboard() {
       )}
       
       <TravelChatbot />
+      {showProfileModal && (
+  <UserProfilePopup
+    isOpen={showProfileModal}
+    onClose={() => setShowProfileModal(false)}
+    user={user}
+    onUpdateProfile={handleUserUpdate}
+  />
+)}
     </div>
   );
 }
