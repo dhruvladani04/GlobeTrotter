@@ -7,41 +7,41 @@ Video :
 ````markdown
 # 🌍 GlobeTrotter: Your Smart Travel Booking Platform
 
-Welcome to **GlobeTrotter**, a full-stack travel booking platform built with Next.js. This application empowers administrators to dynamically create and manage a rich catalog of travel packages. Users can explore these live trips, securely book their dream vacations using **Razorpay**, and get instant travel advice from a smart AI chatbot, all within a secure, OTP-authenticated environment.
+Welcome to GlobeTrotter, a full-stack travel booking platform built with Next.js. This application empowers administrators to dynamically create and manage a rich catalog of travel packages. Users can explore these live trips, securely book their dream vacations using Razorpay, and get instant travel advice from a smart AI chatbot, all within a secure, OTP-authenticated environment.
 
 ![GlobeTrotter User Dashboard](https://user-images.githubusercontent.com/assets/image-placeholder.png)
 
 ## ✨ Key Features
 
-* **Admin Content Management**: A comprehensive admin dashboard to manage the core "ingredients" of travel:
-    * 📍 **Locations**: Add and manage cities and countries.
-    * 🏨 **Hotels**: Maintain a list of available hotels with details.
-    * 🎉 **Activities**: Curate a catalog of fun activities for travelers.
-* **Dynamic Trip Creation**: A two-stage trip lifecycle for robust package management:
-    * 📝 **Blueprint Trips**: Admins can design detailed trip itineraries to calculate a base cost.
-    * 🚀 **Live Trips**: "Publish" blueprints by adding a profit margin and start date, making them available for users to book.
-* **Secure User Authentication**: A safe and modern login system for users:
-    * 🔐 **OTP Verification**: Email-based One-Time Password (OTP) system for secure registration and login.
-    * 🔑 **JWT Sessions**: Uses JSON Web Tokens (JWT) to manage user sessions and authorize actions.
-* **💳 Secure Online Payments**: Integrated with **Razorpay** to provide a seamless and secure checkout experience for booking trips.
-* **User Dashboard**: A personalized space for users to:
+* Admin Content Management: A comprehensive admin dashboard to manage the core "ingredients" of travel:
+    * 📍 Locations: Add and manage cities and countries.
+    * 🏨 Hotels: Maintain a list of available hotels with details.
+    * 🎉 Activities: Curate a catalog of fun activities for travelers.
+* Dynamic Trip Creation: A two-stage trip lifecycle for robust package management:
+    * 📝 Blueprint Trips: Admins can design detailed trip itineraries to calculate a base cost.
+    * 🚀 Live Trips: "Publish" blueprints by adding a profit margin and start date, making them available for users to book.
+* Secure User Authentication: A safe and modern login system for users:
+    * 🔐 OTP Verification: Email-based One-Time Password (OTP) system for secure registration and login.
+    * 🔑 JWT Sessions: Uses JSON Web Tokens (JWT) to manage user sessions and authorize actions.
+* 💳 Secure Online Payments: Integrated with Razorpay to provide a seamless and secure checkout experience for booking trips.
+* User Dashboard: A personalized space for users to:
     * ✈️ Browse all available live trips.
     * 📅 Book trips and complete payments online.
     * 🗺️ View and manage their own booked trips.
-* **🤖 AI-Powered Chatbot**: An intelligent travel assistant integrated directly into the dashboard:
-    * **Internal Knowledge**: Quickly answers common questions using a curated local dataset.
-    * **External Search & AI**: Falls back to the **Tavily Search API** and **Google's Gemini AI** to provide structured, helpful answers with source citations for complex queries.
+* 🤖 AI-Powered Chatbot: An intelligent travel assistant integrated directly into the dashboard:
+    * Internal Knowledge: Quickly answers common questions using a curated local dataset.
+    * External Search & AI: Falls back to the **Tavily Search API** and **Google's Gemini AI** to provide structured, helpful answers with source citations for complex queries.
 
 ## 🛠️ Tech Stack
 
-* **Framework**: [Next.js](https://nextjs.org/) (React)
-* **Language**: [TypeScript](https://www.typescriptlang.org/)
-* **Database ORM**: [Prisma](https://www.prisma.io/)
-* **Database**: [PostgreSQL](https://www.postgresql.org/)
-* **Authentication**: [JWT](https://jwt.io/), [bcrypt](https://www.npmjs.com/package/bcrypt), [Nodemailer](https://nodemailer.com/)
-* **Payments**: [Razorpay](https://razorpay.com/)
-* **AI & Search**: [Google Gemini API](https://ai.google.dev/), [Tavily API](https://tavily.com/)
-* **Styling**: CSS Modules / Global CSS
+* Framework: [Next.js](https://nextjs.org/) (React)
+* Language: [TypeScript](https://www.typescriptlang.org/)
+* Database ORM: [Prisma](https://www.prisma.io/)
+* Database: [PostgreSQL](https://www.postgresql.org/)
+* Authentication: [JWT](https://jwt.io/), [bcrypt](https://www.npmjs.com/package/bcrypt), [Nodemailer](https://nodemailer.com/)
+* Payments: [Razorpay](https://razorpay.com/)
+* AI & Search: [Google Gemini API](https://ai.google.dev/), [Tavily API](https://tavily.com/)
+* Styling: CSS Modules / Global CSS
 
 ## 🏗️ System Architecture
 
