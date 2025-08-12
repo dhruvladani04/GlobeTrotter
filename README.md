@@ -45,35 +45,6 @@ Welcome to **GlobeTrotter**, a full-stack travel booking platform built with Nex
 
 GlobeTrotter is built on a cohesive full-stack architecture where the frontend and backend are managed within a single Next.js project.
 
-```mermaid
-flowchart TD
-    subgraph "Frontend (Browser)"
-        direction LR
-        A["User Dashboard (React)"]
-        B["Admin Dashboard (React)"]
-        C["Chatbot UI (React)"]
-    end
-
-    subgraph "Backend (Next.js API Routes)"
-        direction LR
-        D["Auth API (/api/user_auth)"]
-        E["Content APIs (/api/cities, /api/hotels)"]
-        F["Trip Lifecycle APIs (/api/trips, /api/live_trips)"]
-        G["Chatbot API (/api/chat)"]
-    end
-
-    subgraph "Services & Database"
-        direction LR
-        H[Prisma ORM]
-        I[PostgreSQL Database]
-        J[External APIs (Gemini, Tavily, Nodemailer)]
-    end
-
-    A & B & C --> D & E & F & G
-    D & E & F & G --> H
-    G --> J
-    H --> I
-````
 
 ## 🚀 Getting Started
 
