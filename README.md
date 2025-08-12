@@ -30,7 +30,7 @@ Welcome to GlobeTrotter, a full-stack travel booking platform built with Next.js
     * 🗺️ View and manage their own booked trips.
 * 🤖 AI-Powered Chatbot: An intelligent travel assistant integrated directly into the dashboard:
     * Internal Knowledge: Quickly answers common questions using a curated local dataset.
-    * External Search & AI: Falls back to the **Tavily Search API** and **Google's Gemini AI** to provide structured, helpful answers with source citations for complex queries.
+    * External Search & AI: Falls back to the Tavily Search API and Google's Gemini AI to provide structured, helpful answers with source citations for complex queries.
 
 ## 🛠️ Tech Stack
 
