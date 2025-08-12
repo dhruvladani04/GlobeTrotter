@@ -3,7 +3,7 @@ Team 314
 Video : 
 
 
-````markdown
+
 # 🌍 GlobeTrotter: Your Smart Travel Booking Platform
 
 Welcome to **GlobeTrotter**, a full-stack travel booking platform built with Next.js. This application empowers administrators to dynamically create and manage a rich catalog of travel packages, including destinations, hotels, and activities. Users can explore these live trips, book their dream vacations, and get instant travel advice from a smart AI chatbot, all within a secure, OTP-authenticated environment.
