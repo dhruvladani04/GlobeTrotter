@@ -1,10 +1,11 @@
 import React, { useState, useEffect } from 'react';
-import { Calendar, MapPin, Users, Clock, Phone, Star, X, ChevronRight, Plane, Car, Bus, Train, Hotel, Camera, Download, Plus, Heart, Award } from 'lucide-react';
+import { Calendar, MapPin, Users, Phone, Star, X, ChevronRight, Plane, Car, Bus, Train, Hotel, Camera, Download, Plus, Heart, Award } from 'lucide-react';
 import styles from '../../styles/TravelDashboard.module.css';
 import { useRouter } from "next/router";
 import TravelChatbot from '../../components/TravelChatbot';
+import Script from 'next/script'; // RAZORPAY CHANGE: Import Next.js Script component
 
-// PDF Generation utility functions
+// PDF Generation utility functions (code remains the same)
 const generatePDF = async (trip, itinerary) => {
   // Create a new jsPDF instance
   const { jsPDF } = window.jspdf || window;
@@ -197,8 +198,6 @@ const generatePDF = async (trip, itinerary) => {
   const fileName = `${trip.trip?.title?.replace(/[^a-zA-Z0-9]/g, '_') || 'trip'}_itinerary.pdf`;
   doc.save(fileName);
 };
-
-// Load jsPDF dynamically
 const loadJsPDF = () => {
   return new Promise((resolve, reject) => {
     if (window.jsPDF) {
@@ -214,7 +213,7 @@ const loadJsPDF = () => {
   });
 };
 
-const TripDetailModal = ({ trip, isOpen, onClose, onBook, isBooked }) => {
+const TripDetailModal = ({ trip, isOpen, onClose, onBook, isBooked, isProcessing }) => {
   const [itinerary, setItinerary] = useState([]);
   const [loading, setLoading] = useState(false);
   const [cities, setCities] = useState([]);
@@ -521,8 +520,9 @@ const TripDetailModal = ({ trip, isOpen, onClose, onBook, isBooked }) => {
                 <button
                     onClick={() => onBook(trip)}
                     className={styles.bookButton}
+                    disabled={isProcessing}
                 >
-                    Book This Trip
+                    {isProcessing ? 'Processing...' : 'Book This Trip'}
                 </button>
                 )}
             </div>
@@ -533,7 +533,6 @@ const TripDetailModal = ({ trip, isOpen, onClose, onBook, isBooked }) => {
   );
 };
 
-// Community Trip Card Component
 const CommunityTripCard = ({ trip, onVote, userVote, isLoggedIn, onViewDetails }) => {
   const [voting, setVoting] = useState(false);
   
@@ -631,6 +630,9 @@ export default function EnhancedTravelDashboard() {
   const [showTripModal, setShowTripModal] = useState(false);
   const [activeTab, setActiveTab] = useState('myTrips');
   const router = useRouter();
+
+  // RAZORPAY CHANGE: Add state to manage payment processing
+  const [isPaying, setIsPaying] = useState(false);
 
   useEffect(() => {
     checkAuth();
@@ -788,10 +790,8 @@ export default function EnhancedTravelDashboard() {
     router.push("/");
   };
 
+  // RAZORPAY CHANGE: The original bookTrip function now acts as the final step after payment
   const bookTrip = async (liveTrip) => {
-    // Prevent booking from community trips, just in case
-    if (liveTrip.isCommunityTrip) return;
-
     try {
       const token = localStorage.getItem('token');
       const response = await fetch('/api/book_trip', {
@@ -807,16 +807,96 @@ export default function EnhancedTravelDashboard() {
       });
 
       const data = await response.json();
-      
+
       if (response.ok) {
         alert('Trip booked successfully!');
-        fetchUserTrips();
-        setShowTripModal(false);
+        fetchUserTrips(); // Refresh user's booked trips
+        setShowTripModal(false); // Close the modal
       } else {
-        alert(data.message || 'Booking failed');
+        alert(data.message || 'Final booking step failed. Please contact support.');
       }
     } catch (error) {
-      alert('Booking error');
+      alert('An error occurred during the final booking step.');
+    } finally {
+      setIsPaying(false); // Reset payment state
+    }
+  };
+
+  // RAZORPAY CHANGE: New function to handle the entire payment and booking flow
+  const handleBookWithPayment = async (trip) => {
+    if (trip.isCommunityTrip || isPaying) return;
+
+    setIsPaying(true);
+
+    try {
+        // Step 1: Create a Razorpay Order from our server
+        const orderRes = await fetch('/api/createOrder', {
+            method: 'POST',
+            headers: { 'Content-Type': 'application/json' },
+            body: JSON.stringify({ amount: trip.final_cost * 100 }), // Amount in the smallest currency unit (paise)
+        });
+
+        if (!orderRes.ok) {
+            throw new Error('Failed to create Razorpay order.');
+        }
+        const orderData = await orderRes.json();
+
+        // Step 2: Configure and Open Razorpay Checkout
+        const options = {
+            key: process.env.NEXT_PUBLIC_RAZORPAY_KEY_ID,
+            amount: orderData.amount,
+            currency: "INR",
+            name: "Wanderlust Adventures",
+            description: `Booking for ${trip.trip.title}`,
+            order_id: orderData.id,
+            handler: async function (response) {
+                // Step 3: Verify the payment on our server
+                const verifyRes = await fetch('/api/verifyOrder', {
+                    method: 'POST',
+                    headers: { 'Content-Type': 'application/json' },
+                    body: JSON.stringify({
+                        orderId: response.razorpay_order_id,
+                        razorpayPaymentId: response.razorpay_payment_id,
+                        razorpaySignature: response.razorpay_signature,
+                    }),
+                });
+
+                const verifyData = await verifyRes.json();
+
+                if (verifyData.isOk) {
+                    // Step 4: If payment is verified, call the original booking logic
+                    alert('Payment successful! Finalizing your booking...');
+                    await bookTrip(trip);
+                } else {
+                    alert('Payment verification failed. Please contact support.');
+                    setIsPaying(false);
+                }
+            },
+            prefill: {
+                name: user?.name || "",
+                email: user?.email || "",
+                contact: user?.phone || ""
+            },
+            notes: {
+                trip_id: trip.id,
+            },
+            theme: {
+                color: "#2962FF"
+            }
+        };
+        
+        const paymentObject = new window.Razorpay(options);
+        paymentObject.open();
+
+        paymentObject.on('payment.failed', function (response) {
+            alert(`Payment failed: ${response.error.description}`);
+            setIsPaying(false);
+        });
+
+    } catch (error) {
+        console.error('Payment process error:', error);
+        alert('An error occurred during the booking process. Please try again.');
+        setIsPaying(false);
     }
   };
 
@@ -826,14 +906,12 @@ export default function EnhancedTravelDashboard() {
   };
 
   const openCommunityTripModal = (communityTrip) => {
-    // MODIFIED: Adapt the communityTrip object and add a flag
     const adaptedTripForModal = {
       id: communityTrip.id,
       final_cost: communityTrip.estimated_budget || 0,
       manager_contact: communityTrip.creator_name,
       start_date: new Date(), // Placeholder date
-      isCommunityTrip: true, // Flag to identify this in the modal
-      // The modal expects a nested 'trip' object for details
+      isCommunityTrip: true, 
       trip: {
         ...communityTrip,
       }
@@ -881,6 +959,11 @@ export default function EnhancedTravelDashboard() {
 
   return (
     <div className={styles.dashboard}>
+      {/* RAZORPAY CHANGE: Add the Razorpay checkout script */}
+      <Script
+          id="razorpay-checkout-js"
+          src="https://checkout.razorpay.com/v1/checkout.js"
+      />
       {/* Header */}
       <header className={styles.header}>
         <div className={styles.headerContent}>
@@ -1186,11 +1269,12 @@ export default function EnhancedTravelDashboard() {
           trip={selectedTrip}
           isOpen={showTripModal}
           onClose={() => setShowTripModal(false)}
-          onBook={bookTrip}
+          onBook={handleBookWithPayment}
           isBooked={
             !selectedTrip.isCommunityTrip && 
             userTrips.some(ut => ut.live_trip_id === selectedTrip.id)
           }
+          isProcessing={isPaying}
         />
       )}
       
