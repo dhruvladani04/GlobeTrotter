@@ -20,11 +20,14 @@ model activities {
 }
 
 model admins {
-  id         Int      @id @default(autoincrement())
-  username   String   @unique
-  password   String
-  created_at DateTime @default(now())
-  updated_at DateTime @default(now())
+  id              Int            @id @default(autoincrement())
+  username        String         @unique
+  password        String
+  created_at      DateTime       @default(now())
+  updated_at      DateTime       @default(now())
+
+  // New relations
+  approved_trips  custom_trips[] @relation("CustomTripApprover")
 }
 
 model cities {
@@ -94,15 +97,19 @@ model user_trips {
 }
 
 model users {
-  id           Int       @id @default(autoincrement())
-  name         String
-  email        String    @unique
-  phone_number String?
-  password     String
-  location     String?
-  created_at   DateTime  @default(now())
-  updated_at   DateTime  @default(now())
-  userOtps     UserOtp[]
+  id                Int                 @id @default(autoincrement())
+  name              String
+  email             String              @unique
+  phone_number      String?
+  password          String
+  location          String?
+  created_at        DateTime            @default(now())
+  updated_at        DateTime            @default(now())
+  userOtps          UserOtp[]
+
+  // New relations
+  custom_trips      custom_trips[]      @relation("CustomTripCreator")
+  votes             custom_trip_votes[] @relation("UserVotes")
 }
 
 model UserOtp {
@@ -114,4 +121,51 @@ model UserOtp {
   user       users    @relation(fields: [userId], references: [id], onDelete: Cascade)
   created_at DateTime @default(now())
   updated_at DateTime @default(now())
+}
+
+// New table
+model custom_trips {
+  id                  Int       @id @default(autoincrement())
+  title               String
+  home_location       String
+  total_days          Int
+  estimated_budget    Float?
+  description         String?
+  cities_sequence     String?
+  hotels_sequence     String?
+  activities_sequence String?
+  transport_sequence  String?
+  created_by          Int
+  vote_count          Int       @default(0)
+  is_approved         Boolean   @default(false)
+  approved_by         Int?
+  approved_at         DateTime?
+  created_at          DateTime  @default(now())
+  updated_at          DateTime  @default(now())
+
+  // Relations
+  creator             users     @relation("CustomTripCreator", fields: [created_by], references: [id], onDelete: Cascade)
+  approver            admins?   @relation("CustomTripApprover", fields: [approved_by], references: [id])
+  votes               custom_trip_votes[]
+
+  @@index([vote_count])
+  @@index([created_by])
+  @@index([is_approved])
+}
+
+// New table
+model custom_trip_votes {
+  id             Int          @id @default(autoincrement())
+  user_id        Int
+  custom_trip_id Int
+  created_at     DateTime     @default(now())
+
+  // Relations
+  user           users        @relation("UserVotes", fields: [user_id], references: [id], onDelete: Cascade)
+  custom_trip    custom_trips @relation(fields: [custom_trip_id], references: [id], onDelete: Cascade)
+
+  // Ensure one vote per user per trip
+  @@unique([user_id, custom_trip_id])
+  @@index([custom_trip_id])
+  @@index([user_id])
 }
