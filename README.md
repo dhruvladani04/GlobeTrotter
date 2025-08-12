@@ -9,7 +9,8 @@ Video :
 
 Welcome to GlobeTrotter, a full-stack travel booking platform built with Next.js. This application empowers administrators to dynamically create and manage a rich catalog of travel packages. Users can explore these live trips, securely book their dream vacations using Razorpay, and get instant travel advice from a smart AI chatbot, all within a secure, OTP-authenticated environment.
 
-![GlobeTrotter User Dashboard](https://user-images.githubusercontent.com/assets/image-placeholder.png)
+![GlobeTrotter User Dashboard](![WhatsApp Image 2025-08-12 at 10 30 59](https://github.com/user-attachments/assets/1900af0a-2eb8-45c4-885f-00f4d84afcff))
+)
 
 ## ✨ Key Features
 
